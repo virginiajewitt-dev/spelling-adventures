@@ -470,26 +470,26 @@ happy"></textarea>
   // words that sound like other words, e.g. "their"). It is read aloud right
   // after the word in the spelling games, and never shown on screen.
   const DEFAULT_SPELLING_WORDS = [
-    { word: "it's", sentence: '' },
-    { word: "that's", sentence: '' },
-    { word: "she's", sentence: '' },
-    { word: "isn't", sentence: '' },
-    { word: "aren't", sentence: '' },
-    { word: "wasn't", sentence: '' },
-    { word: "i'll", sentence: '' },
-    { word: "you'll", sentence: '' },
-    { word: "she'll", sentence: '' },
-    { word: 'their', sentence: 'Isabella and Luke hung their coats on the hooks.' }
+    { word: 'sister', sentence: '' },
+    { word: 'letter', sentence: '' },
+    { word: 'expert', sentence: '' },
+    { word: 'born', sentence: '' },
+    { word: 'sports', sentence: '' },
+    { word: 'short', sentence: '' },
+    { word: 'mark', sentence: '' },
+    { word: 'started', sentence: '' },
+    { word: 'backyard', sentence: '' },
+    { word: 'some', sentence: 'Luke wants some more apples.' }
   ];
   const DEFAULT_VOCAB_WORDS = [
-    { word: 'Grilling', definition: 'cooking on a hot surface', sentences: ['Virginia was grilling burgers for dinner while everyone played in the yard.', 'Rowan could smell hot dogs grilling on the back porch.'] },
-    { word: 'Plowing', definition: 'digging up soil', sentences: ['Kaleb watched the farmer plowing the field with a big red tractor.', 'Gavilan saw a tractor plowing the muddy field next to the road.'] },
-    { word: 'Snorted', definition: 'breathed loudly through its nose', sentences: ['The horse snorted when Luke walked up to the fence.', 'The little pig snorted and splashed in the mud while Raynie giggled.'] },
-    { word: 'Squinted', definition: 'almost closed its eyes to see something better', sentences: ['Quinton squinted at the bright sky to see the airplane far away.', 'Ivy squinted to read the tiny words on the sign.'] },
-    { word: 'Feared', definition: 'to be afraid', sentences: ['Isabella feared the loud thunder, so she hid under her blanket.', 'Kaleb feared he would miss the bus, so he ran all the way to the corner.'] },
-    { word: 'North', definition: 'one of the four cardinal directions', sentences: ['Virginia looked at her compass and walked north toward the lake.', 'Luke watched the geese fly north when spring came.'] },
-    { word: 'Foot path', definition: 'a narrow path used by people', sentences: ['Ivy and Gavilan followed the foot path through the woods to the creek.', 'Raynie and Quinton walked along the foot path beside the pond.'] },
-    { word: 'Zoomed', definition: 'to move very fast', sentences: ['Luke zoomed down the big hill on his bike.', 'The race car zoomed past Isabella so fast that her hair blew back.'] }
+    { word: 'Ding', definition: 'a word used for a ringing bell', sentences: ['The oven timer went ding, and Virginia pulled out the warm cookies.', 'Luke heard the ding of the bike bell as Ivy rode past.'] },
+    { word: 'Runner-up', definition: 'a competitor who comes in second place in a competition', sentences: ['Kaleb was the runner-up in the spelling bee, and he got a silver ribbon.', 'Raynie came in as the runner-up in the race, just one step behind Gavilan.'] },
+    { word: 'Winced', definition: 'made a face as if in pain', sentences: ['Quinton winced when he got a tiny splinter in his finger.', 'Isabella winced as the cold water splashed on her toes.'] },
+    { word: 'Slipup', definition: 'a mistake', sentences: ['Rowan made a slipup and put his shoes on the wrong feet.', "Ivy's slipup was forgetting her lunch box on the bus."] },
+    { word: 'Champ', definition: 'a shorter word for "champion," which is someone who excels or has won first place', sentences: ['Everyone clapped for Gavilan, the new checkers champ.', 'Virginia called Isabella the jump rope champ after she jumped 100 times.'] },
+    { word: 'Driveway', definition: 'a private road connecting a street to a home', sentences: ['Gavilan drew a big rainbow on the driveway with chalk.', 'Rowan left his bike at the end of the driveway.'] },
+    { word: 'Clay', definition: 'a special kind of mud that becomes hard when dry', sentences: ['Ivy made a little bowl out of clay and let it dry in the sun.', 'Quinton rolled the clay into a long snake for art class.'] },
+    { word: 'Pair', definition: 'two of something', sentences: ['Raynie put on a pair of red socks before school.', 'Luke found a pair of shiny rocks by the creek.'] }
   ];
   let spellingWords = [];  // [{word, sentence}]
   let vocabWords = [];     // [{word, definition, sentence}]
@@ -594,6 +594,17 @@ happy"></textarea>
     });
   }
 
+  // The apostrophe key only appears in weeks when at least one spelling word
+  // has an apostrophe (so it doesn't clutter ordinary weeks, and it never
+  // gives away which individual words need one).
+  function updateApostropheKeys(){
+    const needed = spellingWords.some(w => w.word && w.word.indexOf("'") !== -1);
+    ['race-apos','triple-apos'].forEach(id=>{
+      const b = document.getElementById(id);
+      if(b) b.style.display = needed ? '' : 'none';
+    });
+  }
+
   function applySettings(){
     appEl.classList.remove('text-normal','text-large','text-xlarge');
     appEl.classList.add('text-'+(settings.textSize||'normal'));
@@ -665,6 +676,7 @@ happy"></textarea>
     });
   }
   function renderHome(){
+    updateApostropheKeys();
     document.getElementById('app-title').textContent = profile.childName ? (profile.childName + "'s Spelling Adventures") : 'Spelling Adventures';
     document.getElementById('star-count').textContent = progress.totalStars || 0;
     renderChips('spelling-chips', spellingWords, 'spelling');
