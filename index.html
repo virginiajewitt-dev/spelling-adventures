@@ -470,26 +470,26 @@ happy"></textarea>
   // words that sound like other words, e.g. "their"). It is read aloud right
   // after the word in the spelling games, and never shown on screen.
   const DEFAULT_SPELLING_WORDS = [
-    { word: 'sister', sentence: '' },
-    { word: 'letter', sentence: '' },
-    { word: 'expert', sentence: '' },
-    { word: 'born', sentence: '' },
-    { word: 'sports', sentence: '' },
-    { word: 'short', sentence: '' },
-    { word: 'mark', sentence: '' },
-    { word: 'started', sentence: '' },
-    { word: 'backyard', sentence: '' },
-    { word: 'some', sentence: 'Luke wants some more apples.' }
+    { word: 'carpet', sentence: '' },
+    { word: 'face', sentence: '' },
+    { word: 'space', sentence: '' },
+    { word: 'cell', sentence: 'Ivy looked at a tiny cell under the microscope.' },
+    { word: 'center', sentence: '' },
+    { word: 'gray', sentence: '' },
+    { word: 'page', sentence: '' },
+    { word: 'digit', sentence: '' },
+    { word: 'germ', sentence: '' },
+    { word: 'are', sentence: 'Luke and Ivy are best friends.' }
   ];
   const DEFAULT_VOCAB_WORDS = [
-    { word: 'Ding', definition: 'a word used for a ringing bell', sentences: ['The oven timer went ding, and Virginia pulled out the warm cookies.', 'Luke heard the ding of the bike bell as Ivy rode past.'] },
-    { word: 'Runner-up', definition: 'a competitor who comes in second place in a competition', sentences: ['Kaleb was the runner-up in the spelling bee, and he got a silver ribbon.', 'Raynie came in as the runner-up in the race, just one step behind Gavilan.'] },
-    { word: 'Winced', definition: 'made a face as if in pain', sentences: ['Quinton winced when he got a tiny splinter in his finger.', 'Isabella winced as the cold water splashed on her toes.'] },
-    { word: 'Slipup', definition: 'a mistake', sentences: ['Rowan made a slipup and put his shoes on the wrong feet.', "Ivy's slipup was forgetting her lunch box on the bus."] },
-    { word: 'Champ', definition: 'a shorter word for "champion," which is someone who excels or has won first place', sentences: ['Everyone clapped for Gavilan, the new checkers champ.', 'Virginia called Isabella the jump rope champ after she jumped 100 times.'] },
-    { word: 'Driveway', definition: 'a private road connecting a street to a home', sentences: ['Gavilan drew a big rainbow on the driveway with chalk.', 'Rowan left his bike at the end of the driveway.'] },
-    { word: 'Clay', definition: 'a special kind of mud that becomes hard when dry', sentences: ['Ivy made a little bowl out of clay and let it dry in the sun.', 'Quinton rolled the clay into a long snake for art class.'] },
-    { word: 'Pair', definition: 'two of something', sentences: ['Raynie put on a pair of red socks before school.', 'Luke found a pair of shiny rocks by the creek.'] }
+    { word: 'Meet', definition: 'an event where athletes compete against each other', sentences: ['Isabella was excited for the swim meet on Saturday morning.', "Quinton's whole team cheered at the meet when Raynie crossed the finish line."] },
+    { word: 'Sprints', definition: 'short distances in which speed is the main goal', sentences: ['Luke ran three sprints across the field to warm up for the game.', 'Rowan practiced his sprints in the backyard every afternoon.'] },
+    { word: 'Free', definition: 'short for freestyle, a traditional swim stroke', sentences: ["Gavilan's favorite swim stroke is free, and he kicked hard to go fast.", 'Kaleb swam free while Virginia timed him with a stopwatch.'] },
+    { word: 'Laps', definition: 'the distance from one end of the pool to the other', sentences: ['Raynie swam six laps before she stopped to rest.', 'Rowan counted his laps out loud so he would remember each one.'] },
+    { word: 'Lane', definition: 'a way a pool is divided lengthwise', sentences: ['Isabella stayed in her own lane so she would not bump into Gavilan.', 'Quinton swam down the middle lane, with a rope floating on each side.'] },
+    { word: 'Jotted', definition: 'to write a quick note', sentences: ['Virginia jotted a note to remember her swim bag.', 'Kaleb jotted down his race time on a sticky note.'] },
+    { word: 'Speedster', definition: 'someone who is very fast', sentences: ['Luke is a real speedster, and no one could catch him on the playground.', 'Raynie was a speedster who won every race at field day.'] },
+    { word: 'Track', definition: 'a sport in which runners, jumpers, pole vaulters, and discus throwers compete in', sentences: ['Ivy wants to join the track team so she can run and jump.', 'Quinton and Gavilan practiced running on the track after school.'] }
   ];
   let spellingWords = [];  // [{word, sentence}]
   let vocabWords = [];     // [{word, definition, sentence}]
@@ -756,7 +756,7 @@ happy"></textarea>
     if(parentTab === 'spelling'){
       spellingWords = lines.map(line=>{
         const parts = line.split('|');
-        const word = normalizeApostrophes(parts[0].trim());
+        const word = parts[0].trim();
         const sentence = parts[1] ? parts[1].trim() : '';
         return { word, sentence };
       }).filter(w=>w.word.length>0);
