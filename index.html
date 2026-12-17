@@ -210,6 +210,35 @@
   .feedback-line.good{color:var(--green-deep);}
   .feedback-line.hint{color:var(--ink-soft);font-weight:500;}
 
+  /* sentence lab */
+  .lab-word-display{font-family:var(--font-head);font-weight:800;font-size:calc(var(--fs-base)*2.2);color:var(--blue-deep);text-align:center;}
+  .lab-prompt{font-weight:600;color:var(--ink-soft);text-align:center;}
+  .word-bank.lab-mode button{background:#E4F2FF;color:var(--blue-deep);}
+  .word-bank.lab-mode button.correct{background:var(--blue);color:#fff;border-color:var(--blue-deep);}
+  .word-bank.fix-mode button{
+    background:#E3FBF0;color:var(--ink);font-weight:500;font-family:var(--font-body);
+    text-transform:none;text-align:left;line-height:1.5;font-size:calc(var(--fs-base)*1.1);
+  }
+  .word-bank.fix-mode button.correct{background:var(--green);color:#fff;border-color:var(--green-deep);}
+  .sentence-slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;padding:12px 8px;background:#F7F7FB;border-radius:16px;min-height:calc(var(--fs-base)*3.4);}
+  .slot-word{
+    min-width:calc(var(--fs-base)*2.6);min-height:calc(var(--fs-base)*2.2);padding:6px 10px;
+    border-bottom:4px solid var(--ink-soft);border-radius:8px;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:600;font-size:calc(var(--fs-base)*1.1);
+  }
+  .slot-word.filled{background:#EFEBFF;border-bottom-color:var(--violet);}
+  .slot-word.correct{background:#DFF9EA;border-bottom-color:var(--green-deep);color:var(--green-deep);}
+  .slot-word.wrong{animation:shake .4s;background:#FFE3E3;border-bottom-color:#E24E4E;}
+  .word-tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+  .word-tile{
+    background:var(--pink);color:#fff;font-family:var(--font-head);font-weight:700;
+    font-size:calc(var(--fs-base)*1.2);padding:10px 16px;border-radius:12px;
+    box-shadow:0 4px 0 var(--pink-deep);transition:transform .12s ease, opacity .12s ease;
+  }
+  .word-tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-deep);}
+  .word-tile.used{opacity:0;pointer-events:none;}
+
   /* celebrate + setup */
   .celebrate-wrap{align-items:center;text-align:center;padding-top:40px;}
   .celebrate-emoji{font-size:64px;}
@@ -230,6 +259,7 @@
   .parent-tabs{display:flex;gap:8px;margin-bottom:14px;}
   .parent-tab-btn{flex:1;padding:11px;border-radius:12px;background:#F1F0FF;color:var(--ink-soft);font-weight:600;font-size:calc(var(--fs-base)*0.9);}
   .parent-tab-btn.active{background:var(--violet);color:#fff;}
+  .parent-tabs .parent-tab-btn{padding:11px 6px;}
   .profile-row{display:flex;gap:8px;align-items:center;}
   .profile-row input{flex:1;}
   .small-save-btn{
@@ -341,6 +371,28 @@
           <span class="mode-desc">Finish the sentence</span>
         </span>
       </button>
+      <p class="section-label">Sentence Lab</p>
+      <button class="mode-card mode-blue" data-mode="labsort">
+        <span class="mode-emoji">🗂️</span>
+        <span>
+          <span class="mode-name">Sort It</span>
+          <span class="mode-desc">Put each word in the right group</span>
+        </span>
+      </button>
+      <button class="mode-card mode-pink" data-mode="laborder">
+        <span class="mode-emoji">🧱</span>
+        <span>
+          <span class="mode-name">Sentence Builder</span>
+          <span class="mode-desc">Put the words in order</span>
+        </span>
+      </button>
+      <button class="mode-card mode-green" data-mode="labfix">
+        <span class="mode-emoji">🔧</span>
+        <span>
+          <span class="mode-name">Fix It</span>
+          <span class="mode-desc">Which sentence is correct?</span>
+        </span>
+      </button>
     </div>
   </div>
 
@@ -361,8 +413,9 @@
     </div>
 
     <div class="parent-tabs">
-      <button class="parent-tab-btn active" id="tab-spelling">Spelling List</button>
-      <button class="parent-tab-btn" id="tab-vocab">Vocabulary List</button>
+      <button class="parent-tab-btn active" id="tab-spelling">Spelling</button>
+      <button class="parent-tab-btn" id="tab-vocab">Vocabulary</button>
+      <button class="parent-tab-btn" id="tab-lab">Sentence Lab</button>
     </div>
     <div class="parent-card">
       <h2 id="parent-heading">This week's spelling words</h2>
@@ -449,6 +502,47 @@ happy"></textarea>
     </div>
   </div>
 
+  <div id="screen-labsort" class="screen">
+    <div class="game-top">
+      <button class="back-btn" id="ls-back">← Home</button>
+      <div class="progress-pill" id="ls-progress">1 of 5</div>
+    </div>
+    <div class="game-card">
+      <button class="speak-btn" id="ls-speak" title="Hear the word">🔊</button>
+      <div class="lab-word-display" id="ls-word"></div>
+      <div class="lab-prompt">Which group does it belong in?</div>
+      <div class="word-bank lab-mode" id="ls-options"></div>
+      <div class="feedback-line" id="ls-feedback"></div>
+    </div>
+  </div>
+
+  <div id="screen-laborder" class="screen">
+    <div class="game-top">
+      <button class="back-btn" id="lo-back">← Home</button>
+      <div class="progress-pill" id="lo-progress">1 of 5</div>
+    </div>
+    <div class="game-card">
+      <button class="speak-btn" id="lo-speak" title="Hear the sentence">🔊</button>
+      <div class="lab-prompt">Tap the words to build the sentence</div>
+      <div class="sentence-slots" id="lo-slots"></div>
+      <div class="word-tiles" id="lo-tiles"></div>
+      <div class="feedback-line" id="lo-feedback"></div>
+    </div>
+  </div>
+
+  <div id="screen-labfix" class="screen">
+    <div class="game-top">
+      <button class="back-btn" id="lf-back">← Home</button>
+      <div class="progress-pill" id="lf-progress">1 of 5</div>
+    </div>
+    <div class="game-card">
+      <button class="speak-btn" id="lf-speak" title="Hear the sentences">🔊</button>
+      <div class="lab-prompt">Which sentence is written correctly?</div>
+      <div class="word-bank fix-mode" id="lf-options"></div>
+      <div class="feedback-line" id="lf-feedback"></div>
+    </div>
+  </div>
+
   <div id="screen-celebrate" class="screen celebrate-wrap">
     <div class="celebrate-emoji">🎉</div>
     <h2 style="font-size:1.4em;">Amazing work!</h2>
@@ -490,8 +584,37 @@ happy"></textarea>
     { word: 'Dusk', definition: 'the time right before the sun sets when it begins to get dark out', sentences: ['At dusk, Rowan and Gavilan watched the first stars come out.', 'Raynie came inside at dusk when the sky began to get dark.'] },
     { word: 'Muffed', definition: 'made a mistake', sentences: ['Quinton muffed the catch and the ball bounced away.', 'Isabella muffed her line in the play, but she smiled and kept going.'] }
   ];
+  // Sentence Lab starter items. Three kinds (one per line when pasted in the Parent screen):
+  //   sort  | word | group           -> "Sort It"          (e.g. Isabella | proper noun)
+  //   order | A full sentence.       -> "Sentence Builder" (tap the words into order)
+  //   fix   | wrong one | right one  -> "Fix It"           (pick the correct sentence)
+  const DEFAULT_LAB_ITEMS = [
+    { type: 'sort', word: 'girl', category: 'common noun' },
+    { type: 'sort', word: 'Isabella', category: 'proper noun' },
+    { type: 'sort', word: 'school', category: 'common noun' },
+    { type: 'sort', word: 'Monday', category: 'proper noun' },
+    { type: 'sort', word: 'dog', category: 'common noun' },
+    { type: 'sort', word: 'Luke', category: 'proper noun' },
+    { type: 'sort', word: 'city', category: 'common noun' },
+    { type: 'sort', word: 'Texas', category: 'proper noun' },
+    { type: 'sort', word: 'teacher', category: 'common noun' },
+    { type: 'sort', word: 'Ivy', category: 'proper noun' },
+    { type: 'order', sentence: 'Isabella kicked the ball into the goal.' },
+    { type: 'order', sentence: 'Luke and Ivy ran to the park.' },
+    { type: 'order', sentence: 'The little dog sat on the deck.' },
+    { type: 'order', sentence: 'Kaleb swam six laps in the pool.' },
+    { type: 'order', sentence: 'Raynie found a pair of red socks.' },
+    { type: 'order', sentence: 'We saw the sun set at dusk.' },
+    { type: 'fix', wrong: 'isabella has a red bike.', right: 'Isabella has a red bike.' },
+    { type: 'fix', wrong: 'the dog ran fast', right: 'The dog ran fast.' },
+    { type: 'fix', wrong: 'Luke and Ivy plays soccer.', right: 'Luke and Ivy play soccer.' },
+    { type: 'fix', wrong: 'I have two dog.', right: 'I have two dogs.' },
+    { type: 'fix', wrong: 'Is it time for lunch.', right: 'Is it time for lunch?' },
+    { type: 'fix', wrong: 'Kaleb went to the park on monday.', right: 'Kaleb went to the park on Monday.' }
+  ];
   let spellingWords = [];  // [{word, sentence}]
   let vocabWords = [];     // [{word, definition, sentence}]
+  let labItems = [];       // [{type:'sort'|'order'|'fix', ...}]
   let progress = { totalStars: 0 };
   let settings = { textSize: 'normal' };
   let profile = { childName: '' };
@@ -514,6 +637,7 @@ happy"></textarea>
   }
   function saveSpellingWords(){ lsSet('spellingWords', spellingWords); }
   function saveVocabWords(){ lsSet('vocabWords', vocabWords); }
+  function saveLabItems(){ lsSet('labItems', labItems); }
   function saveProgress(){ lsSet('progress', progress); }
   function saveSettings(){ lsSet('settings', settings); }
   function saveProfile(){ lsSet('profile', profile); }
@@ -531,6 +655,7 @@ happy"></textarea>
   function loadAll(){
     spellingWords = lsGet('spellingWords', DEFAULT_SPELLING_WORDS);
     vocabWords = normalizeVocabWords(lsGet('vocabWords', DEFAULT_VOCAB_WORDS));
+    labItems = sanitizeLabItems(lsGet('labItems', DEFAULT_LAB_ITEMS));
     progress = lsGet('progress', { totalStars: 0 });
     settings = lsGet('settings', { textSize: 'normal' });
     profile = lsGet('profile', { childName: '' });
@@ -541,6 +666,41 @@ happy"></textarea>
       renderHome();
       showScreen('home');
     }
+  }
+
+  // ---------- Sentence Lab data helpers ----------
+  function sanitizeLabItems(list){
+    if(!Array.isArray(list)) return DEFAULT_LAB_ITEMS.slice();
+    return list.filter(i => i && (
+      (i.type === 'sort'  && i.word && i.category) ||
+      (i.type === 'order' && i.sentence && i.sentence.trim().split(/\s+/).length >= 2) ||
+      (i.type === 'fix'   && i.wrong && i.right && i.wrong !== i.right)));
+  }
+  function labOfType(t){ return labItems.filter(i => i.type === t); }
+  function labCategories(){
+    const seen = [], out = [];
+    labOfType('sort').forEach(i=>{
+      const k = i.category.toLowerCase();
+      if(seen.indexOf(k) === -1){ seen.push(k); out.push(i.category); }
+    });
+    return out;
+  }
+  function parseLabLines(lines){
+    const items = []; let skipped = 0;
+    lines.forEach(line=>{
+      const parts = line.split('|').map(x=>x.trim());
+      const type = (parts[0] || '').toLowerCase();
+      if(type === 'sort' && parts[1] && parts[2]) items.push({ type:'sort', word: parts[1], category: parts[2] });
+      else if(type === 'order' && parts[1] && parts[1].split(/\s+/).length >= 2) items.push({ type:'order', sentence: parts[1] });
+      else if(type === 'fix' && parts[1] && parts[2] && parts[1] !== parts[2]) items.push({ type:'fix', wrong: parts[1], right: parts[2] });
+      else skipped++;
+    });
+    return { items, skipped };
+  }
+  function labToLine(i){
+    if(i.type === 'sort') return 'sort | ' + i.word + ' | ' + i.category;
+    if(i.type === 'order') return 'order | ' + i.sentence;
+    return 'fix | ' + i.wrong + ' | ' + i.right;
   }
 
   // ---------- helpers ----------
@@ -690,6 +850,9 @@ happy"></textarea>
     setCardDisabled('triple', spellingWords.length===0);
     setCardDisabled('vocabblank', vocabWords.filter(w=>w.sentences && w.sentences.length>0).length===0);
     setCardDisabled('meaning', vocabWords.filter(w=>w.definition && w.definition.trim()).length===0);
+    setCardDisabled('labsort', labCategories().length < 2);
+    setCardDisabled('laborder', labOfType('order').length === 0);
+    setCardDisabled('labfix', labOfType('fix').length === 0);
   }
 
   document.querySelectorAll('.mode-card').forEach(btn=>{
@@ -701,6 +864,9 @@ happy"></textarea>
       else if(mode==='triple') startTriple();
       else if(mode==='meaning') startMeaning();
       else if(mode==='vocabblank') vocabBlankGame.start(vocabWords);
+      else if(mode==='labsort') startLabSort();
+      else if(mode==='laborder') startLabOrder();
+      else if(mode==='labfix') startLabFix();
     });
   });
 
@@ -715,28 +881,36 @@ happy"></textarea>
 
   // ---------- parent screen ----------
   function renderParentTab(){
-    const isSpelling = parentTab === 'spelling';
-    document.getElementById('tab-spelling').classList.toggle('active', isSpelling);
-    document.getElementById('tab-vocab').classList.toggle('active', !isSpelling);
-    document.getElementById('parent-heading').textContent = isSpelling ? "This week's spelling words" : "This week's vocabulary words";
-    document.getElementById('parent-instructions').innerHTML = isSpelling
-      ? 'One word per line — that\'s all you need. Words with apostrophes (like it\'s) work too. For a word that sounds like another one (like their / there), add a spoken sentence after a "|" — it is read aloud after the word so she knows which one, but it is never shown on screen. Example:<br><em>their | Isabella hung their coat on the hook.</em>'
-      : 'One word per line. Add the meaning after a "|" to unlock <strong>Word Meanings</strong>, then one or more example sentences (each separated by another "|") to unlock <strong>Story Time</strong> — adding more than one sentence gives extra variety each time it comes up. Example:<br><em>enormous | very, very big | The elephant was enormous. | The building looked enormous next to the tiny house.</em>';
+    document.getElementById('tab-spelling').classList.toggle('active', parentTab === 'spelling');
+    document.getElementById('tab-vocab').classList.toggle('active', parentTab === 'vocab');
+    document.getElementById('tab-lab').classList.toggle('active', parentTab === 'lab');
     const ta = document.getElementById('word-input');
-    ta.placeholder = isSpelling ? 'cat\ndog | My dog likes to run.\nhappy' : 'enormous | very, very big | The elephant was enormous. | The building looked enormous next to the tiny house.\nbrave | not scared of anything';
-    ta.value = isSpelling
-      ? spellingWords.map(w=> w.sentence ? (w.word+' | '+w.sentence) : w.word).join('\n')
-      : vocabWords.map(w=>{
-          let line = w.word;
-          const hasDef = w.definition && w.definition.trim();
-          const hasSentences = w.sentences && w.sentences.length > 0;
-          if(hasDef || hasSentences) line += ' | ' + (w.definition || '');
-          if(hasSentences) line += ' | ' + w.sentences.join(' | ');
-          return line;
-        }).join('\n');
-    document.getElementById('reset-words-btn').textContent = isSpelling
-      ? "↺ Reset to this week's official spelling words"
-      : "↺ Reset to this week's official vocabulary words";
+    if(parentTab === 'spelling'){
+      document.getElementById('parent-heading').textContent = "This week's spelling words";
+      document.getElementById('parent-instructions').innerHTML = 'One word per line — that\'s all you need. Words with apostrophes (like it\'s) work too. For a word that sounds like another one (like their / there), add a spoken sentence after a "|" — it is read aloud after the word so she knows which one, but it is never shown on screen. Example:<br><em>their | Isabella hung their coat on the hook.</em>';
+      ta.placeholder = 'cat\ndog | My dog likes to run.\nhappy';
+      ta.value = spellingWords.map(w=> w.sentence ? (w.word+' | '+w.sentence) : w.word).join('\n');
+      document.getElementById('reset-words-btn').textContent = "↺ Reset to this week's official spelling words";
+    } else if(parentTab === 'vocab'){
+      document.getElementById('parent-heading').textContent = "This week's vocabulary words";
+      document.getElementById('parent-instructions').innerHTML = 'One word per line. Add the meaning after a "|" to unlock <strong>Word Meanings</strong>, then one or more example sentences (each separated by another "|") to unlock <strong>Story Time</strong> — adding more than one sentence gives extra variety each time it comes up. Example:<br><em>enormous | very, very big | The elephant was enormous. | The building looked enormous next to the tiny house.</em>';
+      ta.placeholder = 'enormous | very, very big | The elephant was enormous. | The building looked enormous next to the tiny house.\nbrave | not scared of anything';
+      ta.value = vocabWords.map(w=>{
+        let line = w.word;
+        const hasDef = w.definition && w.definition.trim();
+        const hasSentences = w.sentences && w.sentences.length > 0;
+        if(hasDef || hasSentences) line += ' | ' + (w.definition || '');
+        if(hasSentences) line += ' | ' + w.sentences.join(' | ');
+        return line;
+      }).join('\n');
+      document.getElementById('reset-words-btn').textContent = "↺ Reset to this week's official vocabulary words";
+    } else {
+      document.getElementById('parent-heading').textContent = "This week's Sentence Lab";
+      document.getElementById('parent-instructions').innerHTML = 'One item per line. Three kinds, each starting with its name:<br><strong>sort</strong> — <em>sort | Isabella | proper noun</em> (<strong>Sort It</strong>: she picks the right group; use the same group names each time)<br><strong>order</strong> — <em>order | The dog ran fast.</em> (<strong>Sentence Builder</strong>: she taps the scrambled words into order)<br><strong>fix</strong> — <em>fix | the dog ran fast | The dog ran fast.</em> (<strong>Fix It</strong>: the wrong version first, then the correct one)<br>Please don\'t use a "|" inside a sentence.';
+      ta.placeholder = 'sort | Isabella | proper noun\nsort | dog | common noun\norder | The dog ran fast.\nfix | the dog ran fast | The dog ran fast.';
+      ta.value = labItems.map(labToLine).join('\n');
+      document.getElementById('reset-words-btn').textContent = "↺ Reset to this week's official Sentence Lab";
+    }
     document.getElementById('saved-msg').textContent = '';
   }
   document.getElementById('btn-parent').addEventListener('click', ()=>{
@@ -748,6 +922,7 @@ happy"></textarea>
   });
   document.getElementById('tab-spelling').addEventListener('click', ()=>{ parentTab='spelling'; renderParentTab(); });
   document.getElementById('tab-vocab').addEventListener('click', ()=>{ parentTab='vocab'; renderParentTab(); });
+  document.getElementById('tab-lab').addEventListener('click', ()=>{ parentTab='lab'; renderParentTab(); });
   document.getElementById('parent-back').addEventListener('click', ()=>{ renderHome(); showScreen('home'); });
   document.getElementById('save-words-btn').addEventListener('click', ()=>{
     const raw = document.getElementById('word-input').value;
@@ -761,6 +936,12 @@ happy"></textarea>
       }).filter(w=>w.word.length>0);
       saveSpellingWords();
       document.getElementById('saved-msg').textContent = 'Saved! ' + spellingWords.length + ' spelling word' + (spellingWords.length===1?'':'s') + ' ready to practice.';
+    } else if(parentTab === 'lab'){
+      const res = parseLabLines(lines);
+      labItems = res.items;
+      saveLabItems();
+      const n = k => labOfType(k).length;
+      document.getElementById('saved-msg').textContent = 'Saved! ' + labItems.length + ' Sentence Lab item' + (labItems.length===1?'':'s') + ' (' + n('sort') + ' sort, ' + n('order') + ' order, ' + n('fix') + ' fix).' + (res.skipped ? ' ' + res.skipped + ' line' + (res.skipped===1?'':'s') + ' skipped — check the format above.' : '');
     } else {
       vocabWords = lines.map(line=>{
         const parts = line.split('|');
@@ -780,6 +961,10 @@ happy"></textarea>
       lsRemove('spellingWords');
       spellingWords = DEFAULT_SPELLING_WORDS.slice();
       document.getElementById('saved-msg').textContent = "Reset! This device will now follow future weekly spelling updates automatically.";
+    } else if(parentTab === 'lab'){
+      lsRemove('labItems');
+      labItems = DEFAULT_LAB_ITEMS.slice();
+      document.getElementById('saved-msg').textContent = "Reset! This device will now follow future weekly Sentence Lab updates automatically.";
     } else {
       lsRemove('vocabWords');
       vocabWords = DEFAULT_VOCAB_WORDS.slice();
@@ -1160,6 +1345,190 @@ happy"></textarea>
     if(entry) speak(entry.word);
   });
   document.getElementById('mm-back').addEventListener('click', ()=>{ renderHome(); showScreen('home'); });
+
+  // ================= SENTENCE LAB =================
+  // ----- Sort It: pick the group a word belongs to -----
+  let lsQueue = [], lsIndex = 0, lsStars = 0, lsDone = false;
+  function startLabSort(){
+    lsQueue = shuffle(labOfType('sort')); lsIndex = 0; lsStars = 0;
+    showScreen('labsort'); loadLabSort();
+  }
+  function loadLabSort(){
+    if(lsIndex >= lsQueue.length){ finishSession(lsStars); return; }
+    lsDone = false;
+    const item = lsQueue[lsIndex];
+    document.getElementById('ls-progress').textContent = (lsIndex+1) + ' of ' + lsQueue.length;
+    const fb = document.getElementById('ls-feedback'); fb.textContent = ''; fb.className = 'feedback-line';
+    document.getElementById('ls-word').textContent = item.word;
+    speak(item.word);
+    const wrap = document.getElementById('ls-options');
+    wrap.innerHTML = '';
+    labCategories().forEach(cat=>{
+      const btn = document.createElement('button');
+      btn.textContent = cat;
+      btn.addEventListener('click', ()=>{
+        if(lsDone) return;
+        if(cat.toLowerCase() === item.category.toLowerCase()){
+          lsDone = true;
+          btn.classList.add('correct');
+          fb.textContent = 'Yes! ' + item.word + ' is a ' + item.category + '. 🎉';
+          fb.className = 'feedback-line good';
+          confettiBurst(); awardStar(); lsStars++;
+          setTimeout(()=>{ lsIndex++; loadLabSort(); }, 1500);
+        } else {
+          btn.classList.add('wrong');
+          fb.textContent = 'Not quite — try the other group!';
+          fb.className = 'feedback-line hint';
+          setTimeout(()=> btn.classList.remove('wrong'), 400);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  document.getElementById('ls-speak').addEventListener('click', ()=>{
+    const item = lsQueue[lsIndex]; if(item) speak(item.word);
+  });
+  document.getElementById('ls-back').addEventListener('click', ()=>{ renderHome(); showScreen('home'); });
+
+  // ----- Sentence Builder: tap the scrambled words into order -----
+  let loQueue = [], loIndex = 0, loStars = 0, loTarget = [], loSlots = [], loTiles = [], loDone = false;
+  function startLabOrder(){
+    loQueue = shuffle(labOfType('order')); loIndex = 0; loStars = 0;
+    showScreen('laborder'); loadLabOrder();
+  }
+  function loadLabOrder(){
+    if(loIndex >= loQueue.length){ finishSession(loStars); return; }
+    loDone = false;
+    document.getElementById('lo-progress').textContent = (loIndex+1) + ' of ' + loQueue.length;
+    const fb = document.getElementById('lo-feedback'); fb.textContent = ''; fb.className = 'feedback-line';
+    const item = loQueue[loIndex];
+    loTarget = item.sentence.trim().split(/\s+/);
+    loSlots = new Array(loTarget.length).fill(null);
+    const tiles = loTarget.map((t,i)=>({ id:i, text:t, used:false }));
+    let scr = shuffle(tiles), tries = 0;
+    while(tries < 8 && loTarget.length > 1 && scr.map(t=>t.text).join(' ') === loTarget.join(' ')){ scr = shuffle(tiles); tries++; }
+    loTiles = scr;
+    renderLabOrder();
+  }
+  function renderLabOrder(){
+    const slotsWrap = document.getElementById('lo-slots');
+    slotsWrap.innerHTML = '';
+    loSlots.forEach((slot, i)=>{
+      const el = document.createElement('div');
+      el.className = 'slot-word' + (slot ? ' filled' : '') + (slot && slot.locked ? ' correct' : '');
+      el.textContent = slot ? slot.text : '';
+      if(slot && !slot.locked){
+        el.addEventListener('click', ()=>{
+          if(loDone) return;
+          const tile = loTiles.find(t=>t.id===slot.tileId);
+          if(tile) tile.used = false;
+          loSlots[i] = null;
+          renderLabOrder();
+        });
+      }
+      slotsWrap.appendChild(el);
+    });
+    const tilesWrap = document.getElementById('lo-tiles');
+    tilesWrap.innerHTML = '';
+    loTiles.forEach(tile=>{
+      const el = document.createElement('button');
+      el.className = 'word-tile' + (tile.used ? ' used' : '');
+      el.textContent = tile.text;
+      el.disabled = tile.used;
+      el.addEventListener('click', ()=>{
+        if(loDone) return;
+        const emptyIdx = loSlots.findIndex(x=>x===null);
+        if(emptyIdx === -1) return;
+        loSlots[emptyIdx] = { tileId: tile.id, text: tile.text, locked:false };
+        tile.used = true;
+        renderLabOrder();
+        if(loSlots.every(x=>x!==null)) setTimeout(checkLabOrder, 250);
+      });
+      tilesWrap.appendChild(el);
+    });
+  }
+  function checkLabOrder(){
+    if(loDone) return;
+    let allCorrect = true;
+    loSlots.forEach((slot,i)=>{
+      if(!slot){ allCorrect = false; return; }
+      if(slot.text === loTarget[i]) slot.locked = true; else allCorrect = false;
+    });
+    renderLabOrder();
+    const fb = document.getElementById('lo-feedback');
+    const wrongIdx = [];
+    loSlots.forEach((slot,i)=>{ if(slot && !slot.locked) wrongIdx.push(i); });
+    if(wrongIdx.length){
+      const els = document.querySelectorAll('#lo-slots .slot-word');
+      wrongIdx.forEach(i=>{ if(els[i]) els[i].classList.add('wrong'); });
+      fb.textContent = "So close — let's move a couple of words!";
+      fb.className = 'feedback-line hint';
+      setTimeout(()=>{
+        wrongIdx.forEach(i=>{
+          const tile = loTiles.find(t=>t.id===loSlots[i].tileId);
+          if(tile) tile.used = false;
+          loSlots[i] = null;
+        });
+        fb.textContent = '';
+        renderLabOrder();
+      }, 650);
+    }
+    if(allCorrect){
+      loDone = true;
+      fb.textContent = 'You built it! 🎉';
+      fb.className = 'feedback-line good';
+      confettiBurst(); awardStar(); loStars++;
+      speak(loTarget.join(' '));
+      setTimeout(()=>{ loIndex++; loadLabOrder(); }, 1800);
+    }
+  }
+  document.getElementById('lo-speak').addEventListener('click', ()=>{
+    const item = loQueue[loIndex]; if(item) speak(item.sentence);
+  });
+  document.getElementById('lo-back').addEventListener('click', ()=>{ renderHome(); showScreen('home'); });
+
+  // ----- Fix It: pick the correctly written sentence -----
+  let lfQueue = [], lfIndex = 0, lfStars = 0, lfDone = false, lfOptions = [];
+  function startLabFix(){
+    lfQueue = shuffle(labOfType('fix')); lfIndex = 0; lfStars = 0;
+    showScreen('labfix'); loadLabFix();
+  }
+  function loadLabFix(){
+    if(lfIndex >= lfQueue.length){ finishSession(lfStars); return; }
+    lfDone = false;
+    document.getElementById('lf-progress').textContent = (lfIndex+1) + ' of ' + lfQueue.length;
+    const fb = document.getElementById('lf-feedback'); fb.textContent = ''; fb.className = 'feedback-line';
+    const item = lfQueue[lfIndex];
+    lfOptions = shuffle([{ text: item.right, ok: true }, { text: item.wrong, ok: false }]);
+    const wrap = document.getElementById('lf-options');
+    wrap.innerHTML = '';
+    lfOptions.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.textContent = opt.text;
+      btn.addEventListener('click', ()=>{
+        if(lfDone) return;
+        if(opt.ok){
+          lfDone = true;
+          btn.classList.add('correct');
+          fb.textContent = 'Great eyes! 🎉';
+          fb.className = 'feedback-line good';
+          confettiBurst(); awardStar(); lfStars++;
+          speak(item.right);
+          setTimeout(()=>{ lfIndex++; loadLabFix(); }, 1800);
+        } else {
+          btn.classList.add('wrong');
+          fb.textContent = 'Look closely at the capital letters, endings, and end marks!';
+          fb.className = 'feedback-line hint';
+          setTimeout(()=> btn.classList.remove('wrong'), 400);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  document.getElementById('lf-speak').addEventListener('click', ()=>{
+    if(lfOptions.length) speak('First: ' + lfOptions[0].text + ' Second: ' + lfOptions[1].text);
+  });
+  document.getElementById('lf-back').addEventListener('click', ()=>{ renderHome(); showScreen('home'); });
 
   // ---------- go ----------
   loadAll();
